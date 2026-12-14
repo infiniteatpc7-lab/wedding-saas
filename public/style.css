@@ -530,6 +530,12 @@ form {
   display: grid;
   gap: 20px;
 }
+.reply form label,
+.reply form legend {
+  text-align: left;
+  padding-inline: 0;
+  width: 100%;
+}
 input,
 textarea,
 fieldset button {
