@@ -121,6 +121,54 @@ export default function ScratchCard({ date }) {
         <h2>{w.names.join(" & ")}</h2>
         <div className={"foil " + (done ? "revealed" : "")}>
           <div aria-hidden={!done}>
+            <svg
+              className="foil-floral tl"
+              viewBox="0 0 80 80"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 62C12 34 34 12 62 12"
+                stroke="#c89a4b"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M22 36C15 32 14 23 20 19C26 23 27 31 22 36Z"
+                fill="#c89a4b"
+                fillOpacity=".32"
+              />
+              <path
+                d="M36 22C32 15 23 14 19 20C23 26 31 27 36 22Z"
+                fill="#9e4356"
+                fillOpacity=".26"
+              />
+              <circle cx="17" cy="17" r="3" fill="#c89a4b" fillOpacity=".45" />
+            </svg>
+            <svg
+              className="foil-floral br"
+              viewBox="0 0 80 80"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 62C12 34 34 12 62 12"
+                stroke="#c89a4b"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M22 36C15 32 14 23 20 19C26 23 27 31 22 36Z"
+                fill="#c89a4b"
+                fillOpacity=".32"
+              />
+              <path
+                d="M36 22C32 15 23 14 19 20C23 26 31 27 36 22Z"
+                fill="#9e4356"
+                fillOpacity=".26"
+              />
+              <circle cx="17" cy="17" r="3" fill="#c89a4b" fillOpacity=".45" />
+            </svg>
             <small>Tying the knot on</small>
             <h3>{date.slice(0, -5)}</h3>
             <b>{date.slice(-4)}</b>
