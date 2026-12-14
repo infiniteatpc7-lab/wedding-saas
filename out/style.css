@@ -565,6 +565,19 @@ fieldset button[aria-pressed="true"] {
 footer {
   background: #842e41;
 }
+.credit {
+  margin: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(197, 162, 115, 0.24);
+  background: #faf3e9;
+  color: rgba(129, 46, 65, 0.68);
+  font: 400 10px/15px Georgia, serif;
+  letter-spacing: 0.06em;
+}
+.credit b {
+  color: #812e41;
+  font-weight: 600;
+}
 .postcard {
   display: grid;
   grid-template-columns: 1fr 1fr;

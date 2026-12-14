@@ -121,40 +121,45 @@ export function Reply() {
 }
 export function Postcard({ date }) {
   return (
-    <footer>
-      <motion.div
-        className="postcard"
-        initial={{ y: 35, rotate: -3 }}
-        whileInView={{ y: 0, rotate: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.85 }}
-      >
-        <div>
-          <h2>Thank you</h2>
-          <p>{w.thanks}</p>With love,<h3>{w.names.join(" & ")}</h3>
-        </div>
-        <div>
-          <aside>
-            <motion.b
-              initial={{ scale: 1.5, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.45 }}
-              viewport={{ once: true }}
-            >
-              {w.city}
-              <br />
-              {date}
-              <br />
-              India
-            </motion.b>
-            <span>{w.names.map((n) => n[0]).join("&")}</span>
-          </aside>
-          <small>To</small>
-          <em>Our dear family</em>
-          <em>& friends,</em>
-          <em>with all our love</em>
-        </div>
-      </motion.div>
-    </footer>
+    <>
+      <footer>
+        <motion.div
+          className="postcard"
+          initial={{ y: 35, rotate: -3 }}
+          whileInView={{ y: 0, rotate: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.85 }}
+        >
+          <div>
+            <h2>Thank you</h2>
+            <p>{w.thanks}</p>With love,<h3>{w.names.join(" & ")}</h3>
+          </div>
+          <div>
+            <aside>
+              <motion.b
+                initial={{ scale: 1.5, opacity: 0 }}
+                whileInView={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.45 }}
+                viewport={{ once: true }}
+              >
+                {w.city}
+                <br />
+                {date}
+                <br />
+                India
+              </motion.b>
+              <span>{w.names.map((n) => n[0]).join("&")}</span>
+            </aside>
+            <small>To</small>
+            <em>Our dear family</em>
+            <em>& friends,</em>
+            <em>with all our love</em>
+          </div>
+        </motion.div>
+      </footer>
+      <p className="credit">
+        A little piece of forever, developed by <b>Saunak Ahir</b>.
+      </p>
+    </>
   );
 }
