@@ -115,14 +115,25 @@ export default function Page() {
             scrollTrigger: { trigger, start: "top 94%", once: true },
           });
         };
-        gsap.utils.toArray("section h2").forEach((el) =>
-          gsap.from(el, {
+        gsap.utils.toArray("section h2").forEach((el) => {
+          const group = [
+            el.previousElementSibling?.tagName === "SMALL"
+              ? el.previousElementSibling
+              : null,
+            el,
+            el.nextElementSibling?.tagName === "P"
+              ? el.nextElementSibling
+              : null,
+          ].filter(Boolean);
+          gsap.from(group, {
             opacity: 0,
-            y: 18,
-            duration: 0.68,
+            y: 16,
+            duration: 0.72,
+            stagger: 0.075,
+            ease: "power2.out",
             scrollTrigger: { trigger: el, start: "top 94%", once: true },
-          }),
-        );
+          });
+        });
         reveal(".foil", { scale: 0.96, rotateX: 8, duration: 1 });
 
         reveal(".venue iframe", { scale: 0.96, duration: 1 });

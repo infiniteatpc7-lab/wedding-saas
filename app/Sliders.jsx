@@ -76,7 +76,6 @@ export function Memories() {
 
 export function EventCarousel({ EventCard }) {
   const [slider, setSlider] = useState(null);
-  const [paused, setPaused] = useState(false);
   const [index, setIndex] = useState(0);
   const count = w.events.length;
   // Keep enough slides on both sides for Swiper to loop at desktop widths.
@@ -91,7 +90,6 @@ export function EventCarousel({ EventCard }) {
       clearTimeout(timer);
       if (
         !visible ||
-        paused ||
         motion.matches ||
         document.hidden ||
         dragging ||
@@ -136,7 +134,7 @@ export function EventCarousel({ EventCard }) {
         slider.off("resize", schedule);
       }
     };
-  }, [slider, paused, count]);
+  }, [slider, count]);
   return (
     <>
       <div className="rail">
@@ -175,15 +173,6 @@ export function EventCarousel({ EventCard }) {
             }}
           />
         ))}
-        <button
-          className="pause"
-          aria-label={
-            paused ? "Resume automatic scrolling" : "Pause automatic scrolling"
-          }
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? "▶" : "Ⅱ"}
-        </button>
       </div>
     </>
   );

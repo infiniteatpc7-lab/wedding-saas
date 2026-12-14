@@ -2,7 +2,7 @@
 3:I[1304,[],"ClientPageRoot"]
 4:"static/chunks/c15bf2b0-c080c4e45c5fb392.js"
 5:"static/chunks/939-09f2868864aa95d0.js"
-6:"static/chunks/app/page-c632409abee0513b.js"
+6:"static/chunks/app/page-d990545dbe9cb523.js"
 7:I[9728,["592","$4","939","$5","974","$6"],"default"]
 a:I[484,[],"OutletBoundary"]
 b:"$Sreact.suspense"
@@ -12,7 +12,7 @@ f:"ViewportBoundary"
 12:I[484,[],"$11"]
 e:X
 1:[["children",{"s":"__PAGE__","h":128,"d":{"r":["$","$2","c",{"children":[["$","$L3",null,{"Component":"$7","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@8","$@9"]}}],null,["$","$La",null,{"children":["$","$b",null,{"name":"Next.MetadataOutlet","children":"$@c"}]}]]}],"p":"$@d","v":null,"s":"$e"}}]]
-0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L10",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Mayank & Shreya | Wedding invitation"}]]}]}],null]}],null]}],"p":"$@13","v":null,"s":"$e"}},"u":"$@14","b":"NTR-XSJmQrvnEpHZo3vFw"}
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L10",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Mayank & Shreya | Wedding invitation"}]]}]}],null]}],null]}],"p":"$@13","v":null,"s":"$e"}},"u":"$@14","b":"jLg6cdT1vmQ66SzDNa7ac"}
 8:{}
 9:"$1:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 c:null

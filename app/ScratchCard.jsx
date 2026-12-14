@@ -3,7 +3,8 @@ import { wedding as w } from "./details";
 
 export default function ScratchCard({ date }) {
   const foil = useRef(null),
-    [done, reveal] = useState(false);
+    [done, reveal] = useState(false),
+    [showHand, setShowHand] = useState(false);
   useEffect(() => {
     const c = foil.current;
     if (!c) return;
@@ -42,7 +43,26 @@ export default function ScratchCard({ date }) {
     sample.height = 48;
     const mask = sample.getContext("2d", { willReadFrequently: true });
     let prev,
-      last = 0;
+      last = 0,
+      handTimer,
+      inView = false;
+    const scheduleHand = () => {
+      clearTimeout(handTimer);
+      if (!inView) return;
+      handTimer = setTimeout(() => setShowHand(true), 2200);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.4;
+        if (inView) scheduleHand();
+        else {
+          clearTimeout(handTimer);
+          setShowHand(false);
+        }
+      },
+      { threshold: [0, 0.4] },
+    );
+    observer.observe(c);
     function progress() {
       mask.clearRect(0, 0, 90, 48);
       mask.drawImage(c, 0, 0, 90, 48);
@@ -68,6 +88,8 @@ export default function ScratchCard({ date }) {
     }
     c.onpointerdown = (e) => {
       if (!e.isPrimary) return;
+      clearTimeout(handTimer);
+      setShowHand(false);
       prev = null;
       c.setPointerCapture(e.pointerId);
       draw(e);
@@ -76,8 +98,11 @@ export default function ScratchCard({ date }) {
     c.onlostpointercapture = () => {
       prev = null;
       progress();
+      scheduleHand();
     };
     return () => {
+      clearTimeout(handTimer);
+      observer.disconnect();
       c.onpointerdown = c.onpointermove = c.onlostpointercapture = null;
     };
   }, []);
@@ -106,6 +131,24 @@ export default function ScratchCard({ date }) {
             height="480"
             aria-label="Scratch to reveal the wedding date"
           />
+          {!done && showHand && (
+            <div className="scratch-hand" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 14a8 8 0 0 1-8 8" />
+                <path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+                <path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" />
+                <path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" />
+                <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+              </svg>
+            </div>
+          )}
         </div>
         <div className="hint" aria-live="polite">
           {done ? (
