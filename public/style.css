@@ -508,6 +508,10 @@ iframe {
   border-radius: 20px;
   margin: 32px auto;
   background: #fff3df;
+  box-shadow: 0 12px 32px rgba(96, 44, 30, 0.14);
+}
+.venue iframe {
+  filter: sepia(0.24) saturate(0.85) contrast(0.97);
 }
 .reply h2 {
   margin-bottom: 0;
