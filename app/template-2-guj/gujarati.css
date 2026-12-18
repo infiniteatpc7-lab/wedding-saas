@@ -584,27 +584,59 @@ html:has(.gCover) {
   background-image: url(/guj/Pastel-Gold-Lotus-Emblem.webp);
   margin: 10px auto;
 }
-.gSchedule {
+.guj .gSchedule {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(#fcf9f2, #fff3e6, #fcf9f2);
+  padding: 96px 20px;
+  background: linear-gradient(
+    oklch(0.985 0.01 90),
+    oklab(0.9629 0.01044 0.02231) 14%,
+    oklch(0.972 0.017 85) 45%,
+    oklch(0.985 0.01 90)
+  );
+}
+.guj .gSchedule > h2 {
+  margin: 16px auto 0;
+}
+.guj .gSchedule > h2 + p {
+  max-width: 448px;
+  margin: 16px auto 0;
+}
+.gSchedule > .gBloom {
+  width: 208px;
+  height: auto;
+  aspect-ratio: 888 / 124;
+  margin: 32px auto 0;
+  opacity: 0.8;
 }
 .gSchedule:before,
 .gSchedule:after {
-  width: min(13vw, 150px);
+  width: 150px;
+  height: 188px;
+  left: 10px;
   background-image: url(/guj/decor-jhoomer.webp);
-  opacity: 0.7;
+  opacity: 0.48;
+  transform-origin: top center;
 }
 .gSchedule:after {
   left: auto;
-  right: 0;
+  right: 10px;
 }
 .gGrid {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  max-width: 896px;
-  margin: 60px auto 0;
+  gap: 40px;
+  max-width: 1024px;
+  margin: 48px auto 0;
+}
+.gStage {
+  container-type: inline-size;
+  width: min(420px, 44vw);
+  margin-inline: 5vw 0;
+}
+.gStage:nth-child(even) {
+  align-self: flex-end;
+  margin-inline: 0 5vw;
 }
 .gCard {
   position: relative;
@@ -612,19 +644,71 @@ html:has(.gCover) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: url(/guj/fan-left.webp) center/100% 100%;
-  border: 0;
-  box-shadow: none;
-  filter: drop-shadow(0 14px 22px #7545141f);
-  border-radius: 0;
-  overflow: visible;
-  font-size: 18px;
-}
-.gStage:nth-child(even) {
-  align-self: flex-end;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1024 / 1760;
+  min-height: auto;
+  padding: 10.45% 12% 37.5% 14%;
+  font:
+    400 16px/1.5 Rasa,
+    ui-serif,
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
 }
 .gStage:nth-child(even) .gCard {
-  background-image: url(/guj/fan-right.webp);
+  padding-inline: 12% 14%;
+}
+/* The original fan has a decorated crown and hanging beads. Scale those
+   bands with panel width and stretch only the straight rails between them. */
+.gCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border: solid transparent;
+  border-width: calc(100cqw * 460 / 1024) 0 calc(100cqw * 775 / 1024);
+  border-image: url(/guj/fan-left.webp) 460 0 775 fill / 1 stretch;
+  filter: drop-shadow(0 18px 36px oklch(0.63 0.11 78 / 30%));
+}
+.gStage:nth-child(even) .gCard::before {
+  border-image-source: url(/guj/fan-right.webp);
+}
+.gStage .gCard img {
+  flex: none;
+  width: min(44%, 144px);
+  height: auto;
+  aspect-ratio: 1;
+  margin-top: -7%;
+  object-fit: contain;
+  transform-origin: center;
+  filter: drop-shadow(0 8px 14px oklch(0.63 0.11 78 / 22%));
+}
+@media (max-width: 639px) {
+  .gSchedule > .gBloom {
+    width: 160px;
+  }
+  .gGrid {
+    gap: 16px;
+  }
+  .gGrid .gStage {
+    width: min(100%, 392px);
+    margin-inline: auto;
+  }
+  .gSchedule:before,
+  .gSchedule:after {
+    width: 100px;
+    height: 125px;
+    top: -8px;
+    left: -30px;
+    opacity: 0.4;
+  }
+  .gSchedule:after {
+    left: auto;
+    right: -30px;
+  }
 }
 .gFrame {
   width: min(90vw, 430px);
@@ -787,17 +871,6 @@ html:has(.gCover) {
   opacity: 0.52;
 }
 @media (max-width: 800px) {
-  .gGrid {
-    align-items: center;
-    gap: 36px;
-  }
-  .gStage:nth-child(even) {
-    align-self: center;
-  }
-  .gStage:after {
-    display: none;
-  }
-
   .gHero {
     background-position:
       center,
@@ -824,9 +897,6 @@ html:has(.gCover) {
 .gStage:nth-child(even) {
   --axis: right center;
   --fold: 92deg;
-}
-.gStage:after {
-  pointer-events: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .gStage .gCard {
@@ -954,17 +1024,21 @@ html:has(.gCover) {
 }
 .gOrnaments img {
   position: absolute;
+  top: var(--top);
+  width: var(--width);
+  left: var(--left, auto);
+  right: var(--right, auto);
   opacity: 0.48;
   transform-origin: top center;
 }
-.gSchedule:before,
-.gSchedule:after {
-  height: min(17vw, 188px);
-  opacity: 0.48;
-  transform-origin: top center;
-}
-.gGrid {
-  gap: 40px;
+@media (max-width: 639px) {
+  .gOrnaments img {
+    top: var(--phone-top);
+    width: var(--phone-width);
+    left: var(--phone-left, auto);
+    right: var(--phone-right, auto);
+    opacity: 0.4;
+  }
 }
 .gAlbum {
   background: linear-gradient(#fcf9f2, #fbefeb, #fcf9f2);
@@ -1081,20 +1155,6 @@ html:has(.gCover) {
   margin-top: 65px;
   font-size: 20px;
 }
-@media (min-width: 801px) {
-  .gGrid {
-    width: 71vw;
-  }
-}
-@media (max-width: 1000px) {
-  .gGrid {
-    width: 100%;
-  }
-
-  .gOrnaments {
-    display: none;
-  }
-}
 @media (max-width: 800px) {
   .gHero {
     background-position:
@@ -1110,12 +1170,6 @@ html:has(.gCover) {
   }
   .gPaper {
     padding-top: min(44vw, 218px);
-  }
-
-  .gSchedule:before,
-  .gSchedule:after {
-    width: 17vw;
-    height: 23vw;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1176,11 +1230,6 @@ html:has(.gCover) {
   }
 }
 
-.gStage .gCard img {
-  object-position: center;
-  transform-origin: center;
-  filter: drop-shadow(0 7px 10px #89531026);
-}
 .gCover.mist + div .gHero {
   opacity: 1;
 }
@@ -1343,33 +1392,6 @@ html:has(.gCover) {
     serif;
 }
 
-/* The handle alternates sides. Reserve 74% for the card copy and
-   keep the lower tassels clear even when a venue wraps. */
-.guj .gStage {
-  width: min(420px, 44vw);
-}
-.guj .gStage .gCard {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: auto;
-  aspect-ratio: 1 / 1.72;
-  padding: 8.4% 12% 41% 14%;
-  font:
-    400 16px/1.5 Rasa,
-    ui-serif,
-    Georgia,
-    serif;
-  overflow-wrap: anywhere;
-}
-.guj .gStage:nth-child(even) .gCard {
-  padding-inline: 12% 14%;
-}
-.guj .gStage .gCard img {
-  flex: none;
-  width: min(44%, 144px);
-  height: auto;
-  aspect-ratio: 1;
-}
 .guj .gCard > div {
   display: flex;
   flex-direction: column;
@@ -1429,6 +1451,9 @@ html:has(.gCover) {
   color: oklch(0.52 0.03 60);
   text-wrap: balance;
 }
+.guj .gCard .gMap {
+  background: oklch(0.985 0.01 90 / 70%);
+}
 .guj .gMap {
   display: inline-flex;
   align-items: center;
@@ -1455,12 +1480,6 @@ html:has(.gCover) {
 }
 
 @media (max-width: 767px) {
-  .guj .gStage {
-    width: min(392px, 100vw - 55.2px);
-  }
-  .guj .gGrid {
-    gap: clamp(18px, 6vw, 30px);
-  }
   .guj .gCard h3 {
     font-size: clamp(23.2px, 6.6vw, 28.8px);
   }

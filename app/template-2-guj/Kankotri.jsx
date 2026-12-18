@@ -570,32 +570,38 @@ function Album() {
 
 function Ornaments() {
   const positions = [
-    ["nazar", 12, "right", 80],
-    ["nazar", 28, "right", 80],
-    ["nazar", 88, "left", 80],
-    ["chandelier", 46, "left", 150],
-    ["chandelier", 44, "right", 150],
-    ["peacock", 30, "left", 180],
-    ["camel", 64, "left", 170],
-    ["horse", 78, "right", 170],
+    // Artwork, edge, desktop top/width/inset, then phone top/width/inset.
+    ["nazar", "right", 12, 80, "2%", 13, 58, -14],
+    ["nazar", "right", 28, 80, "2%", 30, 58, -12],
+    ["nazar", "left", 88, 80, "2%", 88, 58, -12],
+    ["chandelier", "left", 46, 150, "1%", 48, 92, -24],
+    ["chandelier", "right", 44, 150, "1%", 46, 92, -24],
+    ["peacock", "left", 30, 180, "1%", 34, 104, -38],
+    ["camel", "left", 64, 170, "1%", 66, 110, -26],
+    ["horse", "right", 76, 170, "1%", 78, 110, -30],
   ];
   return (
     <div className="gOrnaments" aria-hidden="true">
-      {positions.map(([art, top, edge, size], i) => (
-        <img
-          key={top}
-          alt=""
-          src={"/guj/decor-" + art + ".webp"}
-          loading="lazy"
-          className={i < 5 ? "gHanging" : "gAnimal"}
-          style={{
-            top: top + "%",
-            [edge]: size === 80 ? "2%" : "1%",
-            width: "min(" + size + "px," + size / 13 + "vw)",
-            animationDelay: -i * 0.7 + "s",
-          }}
-        />
-      ))}
+      {positions.map(
+        ([art, edge, top, size, inset, phoneTop, phoneSize, phoneInset], i) => (
+          <img
+            key={top}
+            alt=""
+            src={"/guj/decor-" + art + ".webp"}
+            loading="lazy"
+            className={i < 5 ? "gHanging" : "gAnimal"}
+            style={{
+              "--top": top + "%",
+              "--width": size + "px",
+              ["--" + edge]: inset,
+              "--phone-top": phoneTop + "%",
+              "--phone-width": phoneSize + "px",
+              ["--phone-" + edge]: phoneInset + "px",
+              animationDelay: -i * 0.7 + "s",
+            }}
+          />
+        ),
+      )}
     </div>
   );
 }
