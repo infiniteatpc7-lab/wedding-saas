@@ -157,3 +157,38 @@
   width: 100%;
   margin: 12px 0;
 }
+
+.studio .sectionEditor label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 38px;
+  margin: 4px 0;
+}
+.studio .sectionEditor input {
+  appearance: none;
+  cursor: pointer;
+  width: 44px;
+  flex: none;
+  height: 26px;
+  border-radius: 20px;
+  padding: 3px;
+  background: #796f66;
+  border: none;
+}
+.studio .sectionEditor input:checked {
+  background: #812e41;
+}
+.studio .sectionEditor input::before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  background: white;
+}
+.studio .sectionEditor input:checked::before {
+  transform: translateX(18px);
+}

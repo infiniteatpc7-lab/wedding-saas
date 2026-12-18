@@ -142,7 +142,7 @@ export default function Page() {
         reveal(".venue iframe", { scale: 0.96, duration: 1 });
         reveal(".reply form", { rotateX: 9, transformOrigin: "50% 0%" });
 
-        if (innerWidth > 760)
+        if (innerWidth > 760 && document.querySelector("#save"))
           gsap.fromTo(
             "#save",
             { backgroundPosition: "50% 40%" },
@@ -186,14 +186,21 @@ export default function Page() {
           { opacity: 0, y: 15 },
           { opacity: 1, y: 0, stagger: 0.095, duration: 0.65 },
           0.71,
-        )
-        .fromTo(
+        );
+      if (w.visible("countdown"))
+        timeline.current.fromTo(
           "#timer > div",
           { opacity: 0, y: 8 },
           { opacity: 1, y: 0, duration: 0.45, stagger: 0.07 },
           1.36,
-        )
-        .fromTo(".seam a", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 1.5);
+        );
+      if (w.visible("save"))
+        timeline.current.fromTo(
+          ".seam a",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.45 },
+          1.5,
+        );
       const visibility = () => {
         if (!reduced && timeline.current?.time() >= 0.74)
           petals.paused(document.hidden);
@@ -326,33 +333,35 @@ export default function Page() {
             <div className="date">
               {w.welcome} {format(date)}
             </div>
-            <Clock />
+            {w.visible("countdown") && <Clock />}
           </div>
         </header>
-        <div className="seam">
-          <a href="#save" aria-label="Scroll to save the date">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="m5 9 7 7 7-7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
-        </div>
-        <ScratchCard date={format(date)} />
+        {w.visible("save") && (
+          <div className="seam">
+            <a href="#save" aria-label="Scroll to save the date">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="m5 9 7 7 7-7"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        )}
+        {w.visible("save") && <ScratchCard date={format(date)} />}
         <Celebrations open={open} />
-        <Venue />
-        <Reply />
-        <Postcard date={format(date)} />
+        {w.visible("venue") && <Venue />}
+        {w.visible("rsvp") && <Reply />}
+        {w.visible("closing") && <Postcard date={format(date)} />}
       </div>
     </MotionConfig>
   );

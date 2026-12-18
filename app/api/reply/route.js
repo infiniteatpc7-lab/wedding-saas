@@ -23,6 +23,7 @@ export async function POST(r) {
   const result = await query(
     `INSERT INTO replies(slug,phone,name,count,message,updated)
  SELECT slug,$2,$3,$4,$5,$6 FROM invites WHERE slug=$1 AND live IS NOT NULL
+ AND NOT COALESCE((live->'fields'->'hiddenSections') ? 'rsvp',false)
  ON CONFLICT (slug,phone) DO UPDATE SET name=excluded.name,count=excluded.count,message=excluded.message,updated=excluded.updated`,
     [slug, phone.replace(/\D/g, ""), name.trim(), count, message, Date.now()],
   );

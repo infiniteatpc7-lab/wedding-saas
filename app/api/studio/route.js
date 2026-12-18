@@ -8,7 +8,7 @@ import {
   error,
   limited,
 } from "../../store";
-import { defaults, isMedia } from "../../catalog";
+import { defaults, isMedia, sections } from "../../catalog";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { song } from "../../songs";
 import { existsSync } from "node:fs";
@@ -110,6 +110,16 @@ export async function POST(r) {
     isNaN(Date.parse(clean.date))
   )
     return error("Check wedding date");
+  const hidden = fields.hiddenSections ?? [];
+  if (
+    !Array.isArray(hidden) ||
+    hidden.some(
+      (key) =>
+        typeof key !== "string" || !Object.hasOwn(sections[template], key),
+    )
+  )
+    return error("Invalid section selection");
+  clean.hiddenSections = [...new Set(hidden)];
   const draft = JSON.stringify({ template, fields: clean });
   const result =
     action === "create"

@@ -70,6 +70,7 @@ export function invitation(template, fields, slug) {
   return {
     ...wedding,
     ...f,
+    visible: (key) => !f.hiddenSections?.includes(key),
     slug,
     names: [f.name1, f.name2],
     parents: [f.parents1, f.parents2],
@@ -93,3 +94,24 @@ export function invitation(template, fields, slug) {
 }
 export const isMedia = (k) =>
   /^(music|intro|poster|saveImage|venueImage|photo\d)$/.test(k);
+
+export const sections = {
+  en: {
+    rsvp: "RSVP form",
+    countdown: "Countdown",
+    save: "Save the date & scratch card",
+    gallery: "Memories",
+    events: "Wedding functions",
+    venue: "Venue & map",
+    closing: "Thank-you postcard",
+  },
+  gu: {
+    rsvp: "RSVP form",
+    invite: "Family invitation",
+    events: "Wedding functions",
+    gallery: "Memories",
+    poem: "ટહુકો · Poem",
+    countdown: "Countdown",
+    closing: "Wishes & family sign-off",
+  },
+};

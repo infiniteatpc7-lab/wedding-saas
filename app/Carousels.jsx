@@ -81,21 +81,27 @@ export function Celebrations({ open }) {
   }, [open]);
   return (
     <>
-      {library ? (
-        <library.Memories />
-      ) : (
-        <section className="memories">
-          <small>A glimpse of us</small>
-          <h2>Our memories before we create more</h2>
-          <div className="plain-gallery">
-            {w.photos.map((src, i) => (
-              <img key={i} loading="lazy" src={src} alt={"Memory " + (i + 1)} />
-            ))}
-          </div>
-          <small>Swipe to explore</small>
-        </section>
-      )}
-      {show && (
+      {w.visible("gallery") &&
+        (library ? (
+          <library.Memories />
+        ) : (
+          <section className="memories">
+            <small>A glimpse of us</small>
+            <h2>Our memories before we create more</h2>
+            <div className="plain-gallery">
+              {w.photos.map((src, i) => (
+                <img
+                  key={i}
+                  loading="lazy"
+                  src={src}
+                  alt={"Memory " + (i + 1)}
+                />
+              ))}
+            </div>
+            <small>Swipe to explore</small>
+          </section>
+        ))}
+      {show && w.visible("events") && (
         <section
           id="ceremonies"
           className="functions"

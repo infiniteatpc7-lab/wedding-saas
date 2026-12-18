@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { partBytes, maxSongBytes } from "../songLimits";
-import { defaults, isMedia } from "../catalog";
+import { defaults, isMedia, sections } from "../catalog";
 import "./studio.css";
 const label = {
   name1: "First name on invitation",
@@ -406,6 +406,41 @@ export default function Studio() {
             Keep text short and check both preview sizes. Match the last event
             time to the countdown.
           </p>
+          <details className="sectionEditor">
+            <summary>Visible sections</summary>
+            <p>
+              Checked sections appear on this invitation. Publish to update the
+              guest link.
+            </p>
+            {Object.entries(sections[draft.template]).map(([key, title]) => {
+              const hidden = draft.fields.hiddenSections ?? [];
+              return (
+                <label key={key}>
+                  {title}
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={!hidden.includes(key)}
+                    disabled={busy}
+                    onChange={(e) =>
+                      change(
+                        "hiddenSections",
+                        e.target.checked
+                          ? hidden.filter((x) => x !== key)
+                          : [...hidden, key],
+                      )
+                    }
+                  />
+                </label>
+              );
+            })}
+            <button
+              disabled={busy || !draft.fields.hiddenSections?.length}
+              onClick={() => change("hiddenSections", [])}
+            >
+              Show all
+            </button>
+          </details>
           <details className="songEditor">
             <summary>Music</summary>
             <p>
@@ -447,7 +482,10 @@ export default function Studio() {
             <details key={name} open={i === 0}>
               <summary>{name}</summary>
               {Object.entries(draft.fields)
-                .filter(([k]) => k !== "music" && group(k) === i)
+                .filter(
+                  ([k]) =>
+                    k !== "hiddenSections" && k !== "music" && group(k) === i,
+                )
                 .map(([k, v]) => (
                   <label key={k}>
                     {label[k] ||

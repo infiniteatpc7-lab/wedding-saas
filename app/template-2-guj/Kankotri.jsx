@@ -196,6 +196,7 @@ export default function Kankotri() {
     if (phase !== "open" || !("IntersectionObserver" in window)) return;
     // Observe the stationary stage so a folded panel never changes its own trigger.
     const grid = schedule.current;
+    if (!grid) return;
     const stages = Array.from(grid.children);
     const fans = new IntersectionObserver(
       (entries) => {
@@ -220,7 +221,7 @@ export default function Kankotri() {
       fans.disconnect();
       delete grid.dataset.motion;
     };
-  }, [phase]);
+  }, [phase, w.hiddenSections?.includes("events")]);
 
   function play() {
     audio.current.play().catch(() => setMusic(false));
@@ -335,129 +336,143 @@ export default function Kankotri() {
             {w.name2}
           </h1>
           <div>{date(0)}</div>
-          <a className="gBtn" href="#mangal">
-            મંગલ પ્રસંગો જુઓ ↓
-          </a>
+          {w.visible("events") && (
+            <a className="gBtn" href="#mangal">
+              મંગલ પ્રસંગો જુઓ ↓
+            </a>
+          )}
         </div>
-        <div className="gBlock gReveal gInvite">
-          <img
-            className="gJhumar"
-            alt=""
-            src="/guj/Ornate-Pink-and-Gold-Jhumar.webp"
-          />
-          <div className="gPaper">
-            <h2>॥ શુભ વિવાહ ॥</h2>
-            <p>
-              {w.blessing}
-              <br />
-              {w.welcome}
-            </p>
-            <Bloom />
-            <h3>
-              <small>ચિ.</small> {w.name1}
-            </h3>
-            {w.parents1}
-            <strong className="gAnd">અને</strong>
-            <h3>
-              <small>ચિ.</small> {w.name2}
-            </h3>
-            {w.parents2}
-            <Bloom />
-            <b>
-              {date(0)} <span className="gTime">{events[3][1]}</span>
-            </b>
-            <p>
-              {w.venue}
-              <br />
-              {w.address}
-            </p>
-            <MapLink />
+        {w.visible("invite") && (
+          <div className="gBlock gReveal gInvite">
+            <img
+              className="gJhumar"
+              alt=""
+              src="/guj/Ornate-Pink-and-Gold-Jhumar.webp"
+            />
+            <div className="gPaper">
+              <h2>॥ શુભ વિવાહ ॥</h2>
+              <p>
+                {w.blessing}
+                <br />
+                {w.welcome}
+              </p>
+              <Bloom />
+              <h3>
+                <small>ચિ.</small> {w.name1}
+              </h3>
+              {w.parents1}
+              <strong className="gAnd">અને</strong>
+              <h3>
+                <small>ચિ.</small> {w.name2}
+              </h3>
+              {w.parents2}
+              <Bloom />
+              <b>
+                {date(0)} <span className="gTime">{events[3][1]}</span>
+              </b>
+              <p>
+                {w.venue}
+                <br />
+                {w.address}
+              </p>
+              <MapLink />
+            </div>
           </div>
-        </div>
-        <div className="gBlock gSchedule" id="mangal">
-          <Ornaments />
-          <h2>મંગલ પ્રસંગો</h2>
-          <p>દરેક પ્રસંગે આપ સહપરિવાર પધારશો</p>
-          <Bloom />
-          <div className="gGrid" ref={schedule}>
-            {events.map(([name, time, note], i) => (
-              <div className="gStage" key={name}>
-                <div className="gCard">
-                  <img
-                    loading="lazy"
-                    src={
-                      "/guj/event-" +
-                      ["mehendi", "sangeet", "haldi", "shaadi"][i] +
-                      ".webp"
-                    }
-                    alt=""
-                  />
-                  <div>
-                    <h3>{name}</h3>
-                    <b>{date(w.events[i][0])}</b>
-                    <span className="gTime">{time}</span>
-                    <strong>
-                      {w["place" + i] ||
-                        (w.venue === "ધ તાજ મહેલ પેલેસ"
-                          ? "તાજ મહેલ પેલેસ, " + w.city
-                          : w.venue)}
-                    </strong>
-                    <p>{note}</p>
-                    <MapLink place={w["place" + i]} />
+        )}
+        {w.visible("events") && (
+          <div className="gBlock gSchedule" id="mangal">
+            <Ornaments />
+            <h2>મંગલ પ્રસંગો</h2>
+            <p>દરેક પ્રસંગે આપ સહપરિવાર પધારશો</p>
+            <Bloom />
+            <div className="gGrid" ref={schedule}>
+              {events.map(([name, time, note], i) => (
+                <div className="gStage" key={name}>
+                  <div className="gCard">
+                    <img
+                      loading="lazy"
+                      src={
+                        "/guj/event-" +
+                        ["mehendi", "sangeet", "haldi", "shaadi"][i] +
+                        ".webp"
+                      }
+                      alt=""
+                    />
+                    <div>
+                      <h3>{name}</h3>
+                      <b>{date(w.events[i][0])}</b>
+                      <span className="gTime">{time}</span>
+                      <strong>
+                        {w["place" + i] ||
+                          (w.venue === "ધ તાજ મહેલ પેલેસ"
+                            ? "તાજ મહેલ પેલેસ, " + w.city
+                            : w.venue)}
+                      </strong>
+                      <p>{note}</p>
+                      <MapLink place={w["place" + i]} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <Album />
-        <div className="gBlock gPoem gReveal">
-          <h2>॥ ટહુકો ॥</h2>
-          <p>
-            {w.poem1}
-            <br />
-            {w.poem2}
-            <br />
-            {w.name1} ને {w.name2}ના લગ્ને આવજો,
-            <br />
-            {w.poem4}
-          </p>
-          <Bloom />
-        </div>
-        <Reply />
-        <div className="gBlock gNight">
-          <Lights />
-          <Clock />
-          <Bloom />
-          <p>
-            {w.thanks}
-            <br />
-            {w.closing}
-          </p>
-          <button className="gBtn" onClick={() => setWish((x) => x + 1)}>
-            શુભેચ્છાનું ફાનસ ઉડાડો
-          </button>
-          <div role="status">{wish > 0 && "આપની શુભેચ્છા માટે આભાર!"}</div>
-          {wish > 0 && (
-            <div className="gSky" key={wish} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <i
-                  key={i}
-                  style={{
-                    left: 12 + i * 19 + "%",
-                    animationDelay: i * 0.32 + "s",
-                  }}
-                />
               ))}
             </div>
-          )}
-          <p>
-            સ્નેહાધીન
-            <br />
-            <b>{w.family}</b>
-          </p>
-          {date(0)} · {w.city}
-        </div>
+          </div>
+        )}
+        {w.visible("gallery") && <Album />}
+        {w.visible("poem") && (
+          <div className="gBlock gPoem gReveal">
+            <h2>॥ ટહુકો ॥</h2>
+            <p>
+              {w.poem1}
+              <br />
+              {w.poem2}
+              <br />
+              {w.name1} ને {w.name2}ના લગ્ને આવજો,
+              <br />
+              {w.poem4}
+            </p>
+            <Bloom />
+          </div>
+        )}
+        {w.visible("rsvp") && <Reply />}
+        {(w.visible("closing") || w.visible("countdown")) && (
+          <div className="gBlock gNight">
+            <Lights />
+            {w.visible("countdown") && <Clock />}
+            {w.visible("closing") && (
+              <>
+                <Bloom />
+                <p>
+                  {w.thanks}
+                  <br />
+                  {w.closing}
+                </p>
+                <button className="gBtn" onClick={() => setWish((x) => x + 1)}>
+                  શુભેચ્છાનું ફાનસ ઉડાડો
+                </button>
+                <div role="status">{wish > 0 && "આપની શુભેચ્છા માટે આભાર!"}</div>
+                {wish > 0 && (
+                  <div className="gSky" key={wish} aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <i
+                        key={i}
+                        style={{
+                          left: 12 + i * 19 + "%",
+                          animationDelay: i * 0.32 + "s",
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <p>
+                  સ્નેહાધીન
+                  <br />
+                  <b>{w.family}</b>
+                </p>
+                {date(0)} · {w.city}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
