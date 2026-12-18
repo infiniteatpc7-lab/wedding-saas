@@ -1,10 +1,9 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { wedding as w } from "../details";
+import { useWedding, reply } from "../useWedding";
 
 const digits = (n) => String(n).replace(/\d/g, (d) => "૦૧૨૩૪૫૬૭૮૯"[d]);
-const when = new Date(w.date);
-const date = (i) =>
+const formatDate = (when, i) =>
   new Intl.DateTimeFormat("gu-IN-u-nu-gujr", {
     timeZone: "Asia/Kolkata",
     weekday: "long",
@@ -12,13 +11,9 @@ const date = (i) =>
     month: "long",
     year: "numeric",
   }).format(new Date(+when - i * 86400000));
-const events = [
-  ["મહેંદી", "સવારે ૧૧ વાગ્યે", "લીલા અને ગુલાબી રંગે મહેંદીની મહેફિલ"],
-  ["સંગીત સંધ્યા", "સાંજે ૭ વાગ્યે", "રાસ, ગરબા અને સંગીતની રમઝટ"],
-  ["પીઠી", "સવારે ૧૦ વાગ્યે", "પીળા રંગે રંગાઈએ, હળદરની ખુશી મનાવીએ"],
-  ["હસ્તમેળાપ", "સાંજે ૬ વાગ્યે", "મંગળ ફેરા અને ત્યારબાદ પ્રીતિભોજન"],
-];
-function MapLink() {
+
+function MapLink({ place }) {
+  const w = useWedding("gu");
   return (
     <a
       className="gMap"
@@ -26,7 +21,7 @@ function MapLink() {
       rel="noopener noreferrer"
       href={
         "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(w.venue + ", " + w.address)
+        encodeURIComponent(place || w.venue + ", " + w.address)
       }
     >
       નકશા પર જુઓ ↗
@@ -41,6 +36,8 @@ function Bloom() {
   );
 }
 function Clock() {
+  const w = useWedding("gu");
+  const when = Date.parse(w.date);
   const [left, set] = useState(null);
   useEffect(() => {
     function tick() {
@@ -49,7 +46,7 @@ function Clock() {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [when]);
   return (
     <>
       <h2>
@@ -78,12 +75,20 @@ function Clock() {
   );
 }
 function Reply() {
+  const w = useWedding("gu");
   const [yes, set] = useState(true);
-  function send(e) {
+  async function send(e) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
+    if (w.preview) return alert("Preview only");
+    if (w.slug)
+      return alert(
+        (await reply(w.slug, d, yes))
+          ? "આભાર! તમારો જવાબ મળ્યો છે."
+          : "ફરી પ્રયાસ કરો.",
+      );
     const message = [
-      "શ્રેયા અને મયંકના લગ્ન",
+      w.name1 + " અને " + w.name2 + "ના લગ્ન",
       d.get("name"),
       d.get("phone"),
       yes
@@ -154,13 +159,22 @@ function Reply() {
           નવદંપતી માટે શુભ સંદેશ
           <textarea name="note" rows={3} maxLength={500} />
         </label>
-        <button className="gBtn">વૉટ્સઍપ પર જવાબ લખો ↗</button>
-        <p>વૉટ્સઍપમાં યજમાનને પસંદ કરી સંદેશ મોકલો.</p>
+        <button className="gBtn">
+          {w.slug ? "જવાબ મોકલો" : "વૉટ્સઍપ પર જવાબ લખો ↗"}
+        </button>
+        <p>
+          {w.slug
+            ? "જવાબ બદલવા એ જ મોબાઇલ નંબર વાપરો."
+            : "વૉટ્સઍપમાં યજમાનને પસંદ કરી સંદેશ મોકલો."}
+        </p>
       </form>
     </div>
   );
 }
 export default function Kankotri() {
+  const w = useWedding("gu");
+  const date = (i) => formatDate(Date.parse(w.date), i),
+    events = w.events.map((e) => e.slice(1));
   const [phase, setPhase] = useState("closed"),
     [music, setMusic] = useState(false),
     [wish, setWish] = useState(0);
@@ -267,7 +281,7 @@ export default function Kankotri() {
     <main lang="gu" className="guj">
       <audio
         ref={audio}
-        src={"/" + w.music}
+        src={w.music}
         loop
         preload="none"
         onPlay={() => setMusic(true)}
@@ -276,14 +290,15 @@ export default function Kankotri() {
       {phase !== "open" && (
         <div className={"gCover " + phase}>
           <button className="gSeal" onClick={() => enter(false)}>
-            <img src="/guj/palace-intro.webp" alt="" fetchPriority="high" />
+            <img src={w.poster} alt="" fetchPriority="high" />
             <span className="gBtn">મહોર પર સ્પર્શ કરો</span>
             <video
               ref={film}
               muted
               playsInline
               preload="metadata"
-              src="/guj/palace-intro.mp4" poster="/guj/palace-intro.webp"
+              src={w.intro}
+              poster={w.poster}
               onPlaying={(e) => e.currentTarget.classList.add("visible")}
               onEnded={() => setPhase("mist")}
             />
@@ -306,7 +321,8 @@ export default function Kankotri() {
           <Lights />
           <div>॥ શ્રી ગણેશાય નમઃ ॥</div>
           <h1>
-            <small>ચિ.</small> શ્રેયા <em>અને</em> <small>ચિ.</small> મયંક
+            <small>ચિ.</small> {w.name1} <em>અને</em> <small>ચિ.</small>{" "}
+            {w.name2}
           </h1>
           <div>{date(0)}</div>
           <a className="gBtn" href="#mangal">
@@ -322,22 +338,24 @@ export default function Kankotri() {
           <div className="gPaper">
             <h2>॥ શુભ વિવાહ ॥</h2>
             <p>
-              કુળદેવીના આશીર્વાદથી અમારા આંગણે
+              {w.blessing}
               <br />
-              લગ્નનો મંગળ અવસર આવ્યો છે.
+              {w.welcome}
             </p>
             <Bloom />
-            <h3>ચિ. શ્રેયા</h3>શ્રી રાજીવભાઈ અને સાન્યાબેન મલ્હોત્રાની સુપુત્રી
+            <h3>ચિ. {w.name1}</h3>
+            {w.parents1}
             <strong className="gAnd">અને</strong>
-            <h3>ચિ. મયંક</h3>શ્રી વિશેષભાઈ અને રાધિકાબેન અગ્રવાલના સુપુત્ર
+            <h3>ચિ. {w.name2}</h3>
+            {w.parents2}
             <Bloom />
             <b>
               {date(0)} <span className="gTime">{events[3][1]}</span>
             </b>
             <p>
-              ધ તાજ મહેલ પેલેસ
+              {w.venue}
               <br />
-              અપોલો બંદર, કોલાબા, મુંબઈ
+              {w.address}
             </p>
             <MapLink />
           </div>
@@ -365,9 +383,14 @@ export default function Kankotri() {
                     <b>{date(w.events[i][0])}</b>
                     <br />
                     <span className="gTime">{time}</span>
-                    <strong>તાજ મહેલ પેલેસ, મુંબઈ</strong>
+                    <strong>
+                      {w["place" + i] ||
+                        (w.venue === "ધ તાજ મહેલ પેલેસ"
+                          ? "તાજ મહેલ પેલેસ, " + w.city
+                          : w.venue)}
+                    </strong>
                     <p>{note}</p>
-                    <MapLink />
+                    <MapLink place={w["place" + i]} />
                   </div>
                 </div>
               </div>
@@ -378,13 +401,13 @@ export default function Kankotri() {
         <div className="gBlock gPoem gReveal">
           <h2>॥ ટહુકો ॥</h2>
           <p>
-            કંકુના પગલાં ને ફૂલોના હાર,
+            {w.poem1}
             <br />
-            આંગણે ઊતર્યો આનંદ અપાર.
+            {w.poem2}
             <br />
-            શ્રેયા ને મયંકના લગ્ને આવજો,
+            {w.name1} ને {w.name2}ના લગ્ને આવજો,
             <br />
-            વહાલભર્યા આશીર્વાદ લાવજો.
+            {w.poem4}
           </p>
           <Bloom />
         </div>
@@ -394,9 +417,9 @@ export default function Kankotri() {
           <Clock />
           <Bloom />
           <p>
-            આપ સહકુટુંબ પધારી
+            {w.thanks}
             <br />
-            નવદંપતીને આશીર્વાદ આપશોજી.
+            {w.closing}
           </p>
           <button className="gBtn" onClick={() => setWish((x) => x + 1)}>
             શુભેચ્છાનું ફાનસ ઉડાડો
@@ -418,9 +441,9 @@ export default function Kankotri() {
           <p>
             સ્નેહાધીન
             <br />
-            <b>મલ્હોત્રા તથા અગ્રવાલ પરિવાર</b>
+            <b>{w.family}</b>
           </p>
-          {date(0)} · મુંબઈ
+          {date(0)} · {w.city}
         </div>
       </div>
     </main>
@@ -447,13 +470,14 @@ function Lights() {
 }
 const scenes = ["walking", "dancing", "hands", "balcony"];
 function Album() {
+  const w = useWedding("gu");
   const [index, select] = useState(0),
     dialog = useRef(null),
     start = useRef(0);
   function move(n) {
     select((i) => (i + n + scenes.length) % scenes.length);
   }
-  const src = "/guj/scene-" + scenes[index] + ".jpg";
+  const src = w.photos[index];
   const arrows = (
     <>
       {[-1, 1].map((n) => (
@@ -512,7 +536,7 @@ function Album() {
             onClick={() => select(i)}
             key={scene}
           >
-            <img src={"/guj/scene-" + scene + ".jpg"} loading="lazy" alt="" />
+            <img src={w.photos[i]} loading="lazy" alt="" />
           </button>
         ))}
       </div>
@@ -562,4 +586,3 @@ function Ornaments() {
     </div>
   );
 }
-

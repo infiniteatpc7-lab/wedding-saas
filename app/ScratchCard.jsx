@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect } from "react";
-import { wedding as w } from "./details";
+import { useWedding } from "./useWedding";
 
 export default function ScratchCard({ date }) {
+  const w = useWedding();
   const foil = useRef(null),
     [done, reveal] = useState(false),
     [showHand, setShowHand] = useState(false);

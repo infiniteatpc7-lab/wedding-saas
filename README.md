@@ -1,9 +1,18 @@
-# Wedding invitation
+# Wedding invitation studio
 
-Open public/index-preview.html locally to try the bundled React preview. Choose Open invitation for music and the door animation, or Skip for a silent entrance. The RSVP form only previews responses.
+Use Node 24 and npm ci. Configure these server-only variables in .env.local or in the hosting environment.
 
-Use Node 24 and run npm ci followed by npm run dev. Browse to http://localhost:3000.
+- DATABASE_URL holds the pooled Neon Postgres connection string with sslmode=verify-full.
+- INVITE_ADMIN_PASSWORD holds a long random admin password.
 
-Edit app/details.js for the names, wedding date (India time), venue, events and media. Place custom files in public and reference them as images/name.jpg or song.mp3. Edit public/style.css for styling. Run npm run preview:build to refresh the local preview after editing React code.
+Run npm run db:migrate to initialize the tables, then npm run dev. Open /templates for the English and Gujarati demos or /admin to sign in. Save drafts, preview, then publish to /invite/<slug>. Published invitations collect replies by phone number. Demo invitations do not store replies.
 
-Run npm run build to regenerate out. Deploy the contents of out at the root of a static website. The included out folder is already built. Do not open out/index.html over file URLs.
+## Upgrading from SQLite
+
+Stop writes to the old app and back up .data. Run npm run db:migrate -- --sqlite once from the project root. It reads .data/weddings.sqlite and imports invitations and replies in a transaction. Existing Postgres keys are skipped. Admin sessions start fresh. Keep .data/media for uploaded files.
+
+## Hosting
+
+Run npm run build and npm start on a Node server. Use persistent disk for .data/media or move uploads to shared object storage before using ephemeral hosting. Set both variables on the host. Use a stable HTTPS domain for guest links and QR codes. Anyone with the link can view a published invitation.
+
+The legacy out folder and public/index-preview.html are static snapshots. They do not run the studio or database routes.

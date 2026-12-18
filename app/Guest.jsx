@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { wedding as w } from "./details";
-const location = encodeURIComponent(w.venue + ", " + w.address);
+import { useWedding, reply } from "./useWedding";
+
 export function Venue() {
+  const w = useWedding();
+  const location = encodeURIComponent(w.venue + ", " + w.address);
   return (
     <section
       className="venue"
@@ -33,6 +35,7 @@ export function Venue() {
   );
 }
 export function Reply() {
+  const w = useWedding();
   const [attend, set] = useState(true),
     [sent, preview] = useState(false);
   return (
@@ -42,8 +45,14 @@ export function Reply() {
       <p>Will you join us in {w.city}? We’d love to celebrate with you.</p>
       <form
         hidden={sent}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          if (
+            w.slug &&
+            !w.preview &&
+            !(await reply(w.slug, new FormData(e.currentTarget), attend))
+          )
+            return alert("Unable to save. Check your details and retry.");
           preview(true);
         }}
       >
@@ -96,7 +105,9 @@ export function Reply() {
           A message for the couple
           <textarea name="message" placeholder="Your wishes for us…" />
         </label>
-        <button className="pill">Preview RSVP</button>
+        <button className="pill">
+          {w.slug ? "Send RSVP" : "Preview RSVP"}
+        </button>
       </form>
       {sent && (
         <motion.div
@@ -115,11 +126,16 @@ export function Reply() {
           </button>
         </motion.div>
       )}
-      <p className="note">Sample invitation · Replies are not collected.</p>
+      <p className="note">
+        {w.slug
+          ? "Use the same phone number to update your reply."
+          : "Sample invitation · Replies are not collected."}
+      </p>
     </section>
   );
 }
 export function Postcard({ date }) {
+  const w = useWedding();
   return (
     <>
       <footer>

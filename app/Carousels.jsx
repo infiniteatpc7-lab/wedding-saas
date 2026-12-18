@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Film from "./Film";
-import { wedding as w } from "./details";
+import { useWedding } from "./useWedding";
 function EventCard({ index }) {
+  const w = useWedding();
   const ref = useRef(null);
   const [offset, title, time, desc] = w.events[index];
   useEffect(() => {
@@ -40,13 +41,14 @@ function EventCard({ index }) {
           {time} onwards
         </p>
         <span>{desc}</span>
-        <span>{w.venue}</span>
+        <span>{w["place" + index] || w.venue}</span>
       </div>
     </article>
   );
 }
 
 export function Celebrations({ open }) {
+  const w = useWedding();
   const [show, setShow] = useState(w.showFunctions);
   useEffect(() => {
     if (
@@ -104,7 +106,7 @@ export function Celebrations({ open }) {
           {mobile || !library ? (
             <div className="rail ceremony-list">
               {w.events.map((event, i) => (
-                <React.Fragment key={event[1]}>
+                <React.Fragment key={i}>
                   {i > 0 && (
                     <div className="ornament" aria-hidden="true">
                       ❦

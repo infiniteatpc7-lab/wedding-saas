@@ -1366,3 +1366,43 @@ html:has(.gCover) {
 @media (prefers-reduced-motion: reduce) {
   .gCover.mist, .gCover.mist::after { animation: none; opacity: 0; }
 }
+
+/* The painted panel occupies the top 80% of the frame. The rest is tassels. */
+@media (max-width: 800px) {
+  .guj .gGrid {
+    gap: clamp(18px, 6vw, 30px);
+  }
+  .guj .gGrid .gStage .gCard,
+  .guj .gGrid .gStage:nth-child(even) .gCard {
+    min-height: auto;
+    aspect-ratio: 1 / 1.56;
+    padding: 18% 13% 48%;
+    font-size: clamp(16px, 4.4vw, 18px);
+    overflow-wrap: anywhere;
+  }
+  .guj .gCard > div {
+    line-height: 1.25;
+  }
+  .guj .gStage .gCard img {
+    flex: none;
+    height: clamp(84px, 26vw, 115px);
+  }
+  .guj .gCard h3 {
+    margin: 4px auto 0;
+    font-size: clamp(28px, 8vw, 34px);
+  }
+  .guj .gCard h3:after {
+    margin: 6px auto 10px;
+  }
+  .guj .gCard strong {
+    margin: 8px auto 4px;
+    font-size: 1.1em;
+  }
+  .guj .gCard p {
+    margin: 4px auto;
+  }
+  .guj .gCard .gMap {
+    margin-top: 7px;
+    padding-block: 7px 5px;
+  }
+}

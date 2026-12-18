@@ -2,14 +2,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import gsap from "gsap";
-import { wedding as w } from "./details";
+import { useWedding } from "./useWedding";
 import { Celebrations } from "./Carousels";
 import ScratchCard from "./ScratchCard";
 import { Venue, Reply, Postcard } from "./Guest";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { controls } from "./controls";
 
-const date = Date.parse(w.date);
 const format = (d) =>
   new Date(d).toLocaleDateString("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -18,13 +17,15 @@ const format = (d) =>
     year: "numeric",
   });
 function Clock() {
+  const w = useWedding();
+  const date = Date.parse(w.date);
   const [t, set] = useState(null);
   useEffect(() => {
     const tick = () => set(Math.floor((date - Date.now()) / 1000));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [date]);
   return (
     <div id="timer">
       {t !== null && t <= 0
@@ -42,6 +43,8 @@ function Clock() {
   );
 }
 export default function Page() {
+  const w = useWedding();
+  const date = Date.parse(w.date);
   const [open, set] = useState(false);
   const timeline = useRef(null);
   useEffect(() => {
@@ -314,13 +317,15 @@ export default function Page() {
         </button>
         <header>
           <div className="invite">
-            <small>With the blessings of our families</small>
+            <small>{w.blessing}</small>
             <h1>{w.names[0]}</h1>
             <p>{w.parents[0]}</p>
             <i>&</i>
             <h1>{w.names[1]}</h1>
             <p>{w.parents[1]}</p>
-            <div className="date">We’re getting married on {format(date)}</div>
+            <div className="date">
+              {w.welcome} {format(date)}
+            </div>
             <Clock />
           </div>
         </header>

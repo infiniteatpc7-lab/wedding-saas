@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCoverflow, Keyboard, A11y } from "swiper/modules";
-import { wedding as w } from "./details";
+import { useWedding } from "./useWedding";
 
 export function Memories() {
+  const w = useWedding();
   const photos =
     w.photos.length >= 5 && w.photos.length < 8
       ? [...w.photos, ...w.photos]
@@ -75,6 +76,7 @@ export function Memories() {
 }
 
 export function EventCarousel({ EventCard }) {
+  const w = useWedding();
   const [slider, setSlider] = useState(null);
   const [index, setIndex] = useState(0);
   const count = w.events.length;
@@ -160,7 +162,7 @@ export function EventCarousel({ EventCard }) {
       <div className="function-controls">
         {w.events.map((event, i) => (
           <button
-            key={event[1]}
+            key={i}
             aria-label={"Show " + event[1]}
             aria-current={index === i ? "true" : undefined}
             onClick={() => {
