@@ -2,6 +2,12 @@ import { Pool } from "pg";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 export const digest = (s) => createHash("sha256").update(s).digest();
+export const adminEmail = () =>
+  process.env.INVITE_ADMIN_EMAIL?.trim().toLowerCase();
+export const sessionKey = (token) =>
+  digest(
+    JSON.stringify([token, adminEmail(), process.env.INVITE_ADMIN_PASSWORD]),
+  ).toString("hex");
 export function query(sql, values = []) {
   if (!process.env.DATABASE_URL) throw Error("Missing DATABASE_URL");
   const pool = (globalThis.weddingPool ??= new Pool({
@@ -18,13 +24,11 @@ export async function live(slug) {
 }
 export async function authorized() {
   const token = (await cookies()).get("wedding_admin")?.value;
-  if (!token || !process.env.INVITE_ADMIN_PASSWORD) return false;
+  if (!token || !adminEmail() || !process.env.INVITE_ADMIN_PASSWORD)
+    return false;
   const result = await query(
     "SELECT 1 FROM sessions WHERE token=$1 AND expires>$2",
-    [
-      digest(token + process.env.INVITE_ADMIN_PASSWORD).toString("hex"),
-      Date.now(),
-    ],
+    [sessionKey(token), Date.now()],
   );
   return result.rowCount === 1;
 }

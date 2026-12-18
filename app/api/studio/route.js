@@ -1,6 +1,8 @@
 import {
   query,
   digest,
+  sessionKey,
+  adminEmail,
   authorized,
   validOrigin,
   error,
@@ -27,7 +29,7 @@ export async function GET() {
 export async function POST(r) {
   if (!validOrigin(r) || Number(r.headers.get("content-length")) > 50000)
     return error("Invalid request");
-  const { action, password, slug, template, fields } =
+  const { action, email, password, slug, template, fields } =
     (await r.json().catch(() => null)) ?? {};
   const secret = process.env.INVITE_ADMIN_PASSWORD;
   const jar = await cookies();
@@ -35,14 +37,17 @@ export async function POST(r) {
     if (limited("login", 12)) return error("Try again in one minute", 429);
     if (
       !secret ||
+      !adminEmail() ||
+      typeof email !== "string" ||
+      email.trim().toLowerCase() !== adminEmail() ||
       typeof password !== "string" ||
       !timingSafeEqual(digest(password), digest(secret))
     )
-      return error("Incorrect password", 401);
+      return error("Incorrect email or password", 401);
     const token = randomBytes(32).toString("hex");
     await query("DELETE FROM sessions WHERE expires <= $1", [Date.now()]);
     await query("INSERT INTO sessions(token,expires) VALUES($1,$2)", [
-      digest(token + secret).toString("hex"),
+      sessionKey(token),
       Date.now() + 28800000,
     ]);
     jar.set("wedding_admin", token, {
@@ -57,7 +62,7 @@ export async function POST(r) {
   if (!(await authorized())) return error("Sign in again", 401);
   if (action === "logout") {
     await query("DELETE FROM sessions WHERE token=$1", [
-      digest(jar.get("wedding_admin").value + secret).toString("hex"),
+      sessionKey(jar.get("wedding_admin").value),
     ]);
     jar.delete("wedding_admin");
     return Response.json([]);

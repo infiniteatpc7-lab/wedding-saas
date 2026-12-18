@@ -3,7 +3,8 @@
 Use Node 24 and npm ci. Configure these server-only variables in .env.local or in the hosting environment.
 
 - DATABASE_URL holds the pooled Neon Postgres connection string with sslmode=verify-full.
-- INVITE_ADMIN_PASSWORD holds a long random admin password.
+- INVITE_ADMIN_EMAIL sets the admin sign-in email.
+- INVITE_ADMIN_PASSWORD holds the admin password. Quote the value in .env.local if it contains a hash sign.
 
 Run npm run db:migrate to initialize the tables, then npm run dev. Open /templates for the English and Gujarati demos or /admin to sign in. Save drafts, preview, then publish to /invite/<slug>. Published invitations collect replies by phone number. Demo invitations do not store replies.
 
@@ -13,6 +14,6 @@ Stop writes to the old app and back up .data. Run npm run db:migrate -- --sqlite
 
 ## Hosting
 
-Run npm run build and npm start on a Node server. Use persistent disk for .data/media or move uploads to shared object storage before using ephemeral hosting. Set both variables on the host. Use a stable HTTPS domain for guest links and QR codes. Anyone with the link can view a published invitation.
+Run npm run build and npm start on a Node server. Use persistent disk for .data/media or move uploads to shared object storage before using ephemeral hosting. Set all three variables on the host. Use a stable HTTPS domain for guest links and QR codes. Anyone with the link can view a published invitation.
 
 The legacy out folder and public/index-preview.html are static snapshots. They do not run the studio or database routes.

@@ -143,13 +143,14 @@ export default function Studio() {
     mark(true);
     notify("");
   }
-  async function run(action, password) {
+  async function run(action, password, email) {
     setBusy(true);
     notify("");
     try {
       const result = await request({
         action,
         password,
+        email,
         slug: draft?.slug,
         template: draft?.template,
         fields: draft?.fields,
@@ -196,10 +197,18 @@ export default function Studio() {
           className="box login"
           onSubmit={(e) => {
             e.preventDefault();
-            run("login", e.currentTarget.password.value);
+            run(
+              "login",
+              e.currentTarget.password.value,
+              e.currentTarget.email.value,
+            );
           }}
         >
           <h1>Invitation studio</h1>
+          <label>
+            Admin email
+            <input type="email" name="email" autoComplete="username" required />
+          </label>
           <label>
             Admin password
             <input
