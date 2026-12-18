@@ -1,0 +1,565 @@
+"use client";
+import { useState, useRef, useEffect } from "react";
+import { wedding as w } from "../details";
+
+const digits = (n) => String(n).replace(/\d/g, (d) => "૦૧૨૩૪૫૬૭૮૯"[d]);
+const when = new Date(w.date);
+const date = (i) =>
+  new Intl.DateTimeFormat("gu-IN-u-nu-gujr", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(+when - i * 86400000));
+const events = [
+  ["મહેંદી", "સવારે ૧૧ વાગ્યે", "લીલા અને ગુલાબી રંગે મહેંદીની મહેફિલ"],
+  ["સંગીત સંધ્યા", "સાંજે ૭ વાગ્યે", "રાસ, ગરબા અને સંગીતની રમઝટ"],
+  ["પીઠી", "સવારે ૧૦ વાગ્યે", "પીળા રંગે રંગાઈએ, હળદરની ખુશી મનાવીએ"],
+  ["હસ્તમેળાપ", "સાંજે ૬ વાગ્યે", "મંગળ ફેરા અને ત્યારબાદ પ્રીતિભોજન"],
+];
+function MapLink() {
+  return (
+    <a
+      className="gMap"
+      target="_blank"
+      rel="noopener noreferrer"
+      href={
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(w.venue + ", " + w.address)
+      }
+    >
+      નકશા પર જુઓ ↗
+    </a>
+  );
+}
+function Bloom() {
+  return (
+    <div aria-hidden="true" className="gBloom">
+      ❦
+    </div>
+  );
+}
+function Clock() {
+  const [left, set] = useState(null);
+  useEffect(() => {
+    function tick() {
+      set(Math.max(0, Math.floor((+when - Date.now()) / 1000)));
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <>
+      <h2>
+        {left !== 0 && "શુભ ઘડીને હવે બાકી છે"}
+        <strong>શુભ લગ્નોત્સવ</strong>
+      </h2>
+      <img className="gRule" src="/guj/title-rule.webp" alt="" />
+      {left > 0 && (
+        <div className="gClock">
+          {["દિવસ", "કલાક", "મિનિટ", "સેકન્ડ"].map((label, i) => (
+            <div key={label}>
+              <strong>
+                {digits(
+                  String(
+                    Math.floor(left / [86400, 3600, 60, 1][i]) %
+                      [Infinity, 24, 60, 60][i],
+                  ).padStart(2, "0"),
+                )}
+              </strong>
+              {label}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+function Reply() {
+  const [yes, set] = useState(true);
+  function send(e) {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const message = [
+      "શ્રેયા અને મયંકના લગ્ન",
+      d.get("name"),
+      d.get("phone"),
+      yes
+        ? "અમે જરૂર પધારીશું. કુલ સભ્યો " + digits(d.get("count"))
+        : "ક્ષમા કરશો, આવી શકીશું નહીં.",
+      d.get("note"),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    window.open(
+      "https://wa.me/?text=" + encodeURIComponent(message),
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+  return (
+    <div className="gBlock gReply gReveal">
+      <h2>આપ પધારશો ને?</h2>
+      <p>આપની હાજરી એ જ અમારો આનંદ</p>
+      <Bloom />
+      <form onSubmit={send}>
+        <label>
+          આપનું શુભ નામ
+          <input
+            name="name"
+            autoComplete="name"
+            required
+            pattern={String.raw`.*\S.*`}
+            maxLength={80}
+          />
+        </label>
+        <label>
+          મોબાઇલ નંબર
+          <input
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            required
+            pattern={String.raw`\+?[0-9 ]{8,18}`}
+          />
+        </label>
+        <div className="gChoices">
+          {["જરૂર પધારીશું", "ક્ષમા કરશો"].map((v, i) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={yes === (i === 0)}
+              onClick={() => set(i === 0)}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        {yes && (
+          <label>
+            કુલ કેટલા સભ્યો પધારશે?
+            <input
+              name="count"
+              type="number"
+              inputMode="numeric"
+              required
+              min="1"
+              defaultValue="1"
+            />
+          </label>
+        )}
+        <label>
+          નવદંપતી માટે શુભ સંદેશ
+          <textarea name="note" rows={3} maxLength={500} />
+        </label>
+        <button className="gBtn">વૉટ્સઍપ પર જવાબ લખો ↗</button>
+        <p>વૉટ્સઍપમાં યજમાનને પસંદ કરી સંદેશ મોકલો.</p>
+      </form>
+    </div>
+  );
+}
+export default function Kankotri() {
+  const [phase, setPhase] = useState("closed"),
+    [music, setMusic] = useState(false),
+    [wish, setWish] = useState(0);
+  const schedule = useRef(null);
+  const audio = useRef(null),
+    hero = useRef(null),
+    film = useRef(null);
+  useEffect(() => {
+    if (phase !== "open" || !("IntersectionObserver" in window)) return;
+    // Observe the stationary stage so a folded panel never changes its own trigger.
+    const grid = schedule.current;
+    const stages = Array.from(grid.children);
+    const fans = new IntersectionObserver(
+      (entries) => {
+        for (const {
+          target,
+          intersectionRatio: ratio,
+          rootBounds,
+        } of entries) {
+          // A small gap between triggers prevents flicker on slow scroll reversals.
+          const shortScreen =
+            rootBounds && rootBounds.height < target.offsetHeight * 0.4;
+          if (ratio >= (shortScreen ? 0.08 : 0.2))
+            target.classList.add("gOpened");
+          else if (ratio <= 0.04) target.classList.remove("gOpened");
+        }
+      },
+      { threshold: [0, 0.04, 0.08, 0.2] },
+    );
+    grid.dataset.motion = "hinge";
+    stages.forEach((stage) => fans.observe(stage));
+    return () => {
+      fans.disconnect();
+      delete grid.dataset.motion;
+    };
+  }, [phase]);
+
+  function play() {
+    audio.current.play().catch(() => setMusic(false));
+  }
+  function enter(skip) {
+    if (skip) {
+      setPhase("open");
+      return;
+    }
+    if (phase !== "closed") return;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      film.current.play().catch(() => setPhase("open"));
+    if (!skip) play();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setPhase(
+      skip || matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "open"
+        : "opening",
+    );
+  }
+  useEffect(() => {
+    if (phase === "mist") {
+      const id = setTimeout(() => setPhase("open"), 1500);
+      return () => clearTimeout(id);
+    }
+    if (phase === "opening") {
+      // Only abandon a stalled film. Slow startup should not cut off the reveal.
+      const video = film.current;
+      let timer;
+      const restart = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => setPhase("mist"), 12000);
+      };
+      restart();
+      video.addEventListener("timeupdate", restart);
+      return () => {
+        clearTimeout(timer);
+        video.removeEventListener("timeupdate", restart);
+      };
+    }
+    if (phase !== "open") return;
+    hero.current.focus({ preventScroll: true });
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
+    const observer = new IntersectionObserver((entries) =>
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.animate(
+            [
+              { opacity: 0, transform: "translateY(24px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 760, easing: "ease-out" },
+          );
+          observer.unobserve(entry.target);
+        }
+      }),
+    );
+    document
+      .querySelectorAll(".guj .gReveal")
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [phase]);
+  return (
+    <main lang="gu" className="guj">
+      <audio
+        ref={audio}
+        src={"/" + w.music}
+        loop
+        preload="none"
+        onPlay={() => setMusic(true)}
+        onPause={() => setMusic(false)}
+      />
+      {phase !== "open" && (
+        <div className={"gCover " + phase}>
+          <button className="gSeal" onClick={() => enter(false)}>
+            <img src="/guj/palace-intro.webp" alt="" fetchPriority="high" />
+            <span className="gBtn">મહોર પર સ્પર્શ કરો</span>
+            <video
+              ref={film}
+              muted
+              playsInline
+              preload="metadata"
+              src="/guj/palace-intro.mp4" poster="/guj/palace-intro.webp"
+              onPlaying={(e) => e.currentTarget.classList.add("visible")}
+              onEnded={() => setPhase("mist")}
+            />
+          </button>
+          <button className="gSkip" onClick={() => enter(true)}>
+            છોડો
+          </button>
+        </div>
+      )}
+      <div inert={phase !== "open"}>
+        <button
+          className="gMusic"
+          aria-label={music ? "સંગીત બંધ કરો" : "સંગીત ચાલુ કરો"}
+          aria-pressed={music}
+          onClick={() => (music ? audio.current.pause() : play())}
+        >
+          {music ? "♫" : "♪"}
+        </button>
+        <div className="gHero" tabIndex={-1} ref={hero}>
+          <Lights />
+          <div>॥ શ્રી ગણેશાય નમઃ ॥</div>
+          <h1>
+            <small>ચિ.</small> શ્રેયા <em>અને</em> <small>ચિ.</small> મયંક
+          </h1>
+          <div>{date(0)}</div>
+          <a className="gBtn" href="#mangal">
+            મંગલ પ્રસંગો જુઓ ↓
+          </a>
+        </div>
+        <div className="gBlock gReveal gInvite">
+          <img
+            className="gJhumar"
+            alt=""
+            src="/guj/Ornate-Pink-and-Gold-Jhumar.webp"
+          />
+          <div className="gPaper">
+            <h2>॥ શુભ વિવાહ ॥</h2>
+            <p>
+              કુળદેવીના આશીર્વાદથી અમારા આંગણે
+              <br />
+              લગ્નનો મંગળ અવસર આવ્યો છે.
+            </p>
+            <Bloom />
+            <h3>ચિ. શ્રેયા</h3>શ્રી રાજીવભાઈ અને સાન્યાબેન મલ્હોત્રાની સુપુત્રી
+            <strong className="gAnd">અને</strong>
+            <h3>ચિ. મયંક</h3>શ્રી વિશેષભાઈ અને રાધિકાબેન અગ્રવાલના સુપુત્ર
+            <Bloom />
+            <b>
+              {date(0)} <span className="gTime">{events[3][1]}</span>
+            </b>
+            <p>
+              ધ તાજ મહેલ પેલેસ
+              <br />
+              અપોલો બંદર, કોલાબા, મુંબઈ
+            </p>
+            <MapLink />
+          </div>
+        </div>
+        <div className="gBlock gSchedule" id="mangal">
+          <Ornaments />
+          <h2>મંગલ પ્રસંગો</h2>
+          <p>દરેક પ્રસંગે આપ સહપરિવાર પધારશો</p>
+          <Bloom />
+          <div className="gGrid" ref={schedule}>
+            {events.map(([name, time, note], i) => (
+              <div className="gStage" key={name}>
+                <div className="gCard">
+                  <img
+                    loading="lazy"
+                    src={
+                      "/guj/event-" +
+                      ["mehendi", "sangeet", "haldi", "shaadi"][i] +
+                      ".webp"
+                    }
+                    alt=""
+                  />
+                  <div>
+                    <h3>{name}</h3>
+                    <b>{date(w.events[i][0])}</b>
+                    <br />
+                    <span className="gTime">{time}</span>
+                    <strong>તાજ મહેલ પેલેસ, મુંબઈ</strong>
+                    <p>{note}</p>
+                    <MapLink />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <Album />
+        <div className="gBlock gPoem gReveal">
+          <h2>॥ ટહુકો ॥</h2>
+          <p>
+            કંકુના પગલાં ને ફૂલોના હાર,
+            <br />
+            આંગણે ઊતર્યો આનંદ અપાર.
+            <br />
+            શ્રેયા ને મયંકના લગ્ને આવજો,
+            <br />
+            વહાલભર્યા આશીર્વાદ લાવજો.
+          </p>
+          <Bloom />
+        </div>
+        <Reply />
+        <div className="gBlock gNight">
+          <Lights />
+          <Clock />
+          <Bloom />
+          <p>
+            આપ સહકુટુંબ પધારી
+            <br />
+            નવદંપતીને આશીર્વાદ આપશોજી.
+          </p>
+          <button className="gBtn" onClick={() => setWish((x) => x + 1)}>
+            શુભેચ્છાનું ફાનસ ઉડાડો
+          </button>
+          <div role="status">{wish > 0 && "આપની શુભેચ્છા માટે આભાર!"}</div>
+          {wish > 0 && (
+            <div className="gSky" key={wish} aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: 12 + i * 19 + "%",
+                    animationDelay: i * 0.32 + "s",
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <p>
+            સ્નેહાધીન
+            <br />
+            <b>મલ્હોત્રા તથા અગ્રવાલ પરિવાર</b>
+          </p>
+          {date(0)} · મુંબઈ
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Lights() {
+  return (
+    <div className="gLights" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <img
+          key={i}
+          src="/guj/lantern.webp"
+          alt=""
+          style={{
+            left: [8, 15, 19, 31, 43, 55, 67, 75, 80, 91][i] + "%",
+            animationDelay: -(2 + ((i * 7) % 15)) + "s",
+            width: 22 + (i % 4) * 7,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+const scenes = ["walking", "dancing", "hands", "balcony"];
+function Album() {
+  const [index, select] = useState(0),
+    dialog = useRef(null),
+    start = useRef(0);
+  function move(n) {
+    select((i) => (i + n + scenes.length) % scenes.length);
+  }
+  const src = "/guj/scene-" + scenes[index] + ".jpg";
+  const arrows = (
+    <>
+      {[-1, 1].map((n) => (
+        <button
+          className="gArrow"
+          key={n}
+          aria-label={n < 0 ? "પાછલો ફોટો" : "આગલો ફોટો"}
+          onClick={() => move(n)}
+        >
+          {n < 0 ? "‹" : "›"}
+        </button>
+      ))}
+    </>
+  );
+  return (
+    <div
+      className="gBlock gAlbum gReveal"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "ArrowRight") move(1);
+      }}
+      onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        const d = start.current - e.changedTouches[0].clientX;
+        if (Math.abs(d) > 50) move(Math.sign(d));
+      }}
+    >
+      <h2>યાદગાર પળો</h2>
+      <p>નવી યાદો રચીએ તે પહેલાંની અમારી યાદો</p>
+      <Bloom />
+      <div className="gFrame">
+        <button
+          className="gPortrait"
+          aria-label="ફોટો પૂર્ણ સ્ક્રીન પર જુઓ"
+          onClick={() => dialog.current.showModal()}
+        >
+          <img key={src} src={src} loading="lazy" alt="" />
+        </button>
+        {arrows}
+      </div>
+      <div className="gDots">
+        {scenes.map((item, i) => (
+          <button
+            key={item}
+            aria-label={"તસવીર " + digits(i + 1)}
+            aria-pressed={index === i}
+            onClick={() => select(i)}
+          />
+        ))}
+      </div>
+      <div className="gThumbs">
+        {scenes.map((scene, i) => (
+          <button
+            aria-pressed={i === index}
+            aria-label={"ફોટો " + digits(i + 1)}
+            onClick={() => select(i)}
+            key={scene}
+          >
+            <img src={"/guj/scene-" + scene + ".jpg"} loading="lazy" alt="" />
+          </button>
+        ))}
+      </div>
+      <dialog ref={dialog} aria-label="યાદગાર પળો">
+        <button
+          className="gClose"
+          aria-label="બંધ કરો"
+          onClick={() => dialog.current.close()}
+        >
+          ×
+        </button>
+        <img src={src} alt="યાદગાર પળો" />
+        {arrows}
+      </dialog>
+    </div>
+  );
+}
+
+function Ornaments() {
+  const positions = [
+    ["nazar", 12, "right", 80],
+    ["nazar", 28, "right", 80],
+    ["nazar", 88, "left", 80],
+    ["chandelier", 46, "left", 150],
+    ["chandelier", 44, "right", 150],
+    ["peacock", 30, "left", 180],
+    ["camel", 64, "left", 170],
+    ["horse", 78, "right", 170],
+  ];
+  return (
+    <div className="gOrnaments" aria-hidden="true">
+      {positions.map(([art, top, edge, size], i) => (
+        <img
+          key={top}
+          alt=""
+          src={"/guj/decor-" + art + ".webp"}
+          loading="lazy"
+          className={i < 5 ? "gHanging" : "gAnimal"}
+          style={{
+            top: top + "%",
+            [edge]: size === 80 ? "2%" : "1%",
+            width: "min(" + size + "px," + size / 13 + "vw)",
+            animationDelay: -i * 0.7 + "s",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+

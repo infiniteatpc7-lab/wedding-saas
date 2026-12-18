@@ -1,0 +1,7 @@
+:HL["/_next/static/css/a2f54d2e6d74fdc3.css","style"]
+:HL["/swiper.css","style"]
+:HL["/style.css","style"]
+:HL["/intro-first.webp","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"template-2-guj","h":64,"c":"$Q2"}]]
+0:{"b":"Nv2NBXTPK4Jp_hVZoi-s4","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
