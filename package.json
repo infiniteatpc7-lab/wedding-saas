@@ -8,6 +8,7 @@
     "dev": "next dev --webpack",
     "preview:build": "esbuild preview.jsx --bundle --minify --outfile=public/preview.js",
     "start": "next start",
+    "db:copy": "node --env-file-if-exists=.env.local scripts/migrate.mjs --copy",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
   },
   "keywords": [],
