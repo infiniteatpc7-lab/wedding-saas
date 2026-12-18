@@ -24,7 +24,17 @@ function MapLink({ place }) {
         encodeURIComponent(place || w.venue + ", " + w.address)
       }
     >
-      નકશા પર જુઓ ↗
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        aria-hidden="true"
+      >
+        <path d="M12 22S4 15 4 10a8 8 0 1 1 16 0c0 5-8 12-8 12Z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+      નકશા પર જુઓ
     </a>
   );
 }
@@ -343,10 +353,14 @@ export default function Kankotri() {
               {w.welcome}
             </p>
             <Bloom />
-            <h3>ચિ. {w.name1}</h3>
+            <h3>
+              <small>ચિ.</small> {w.name1}
+            </h3>
             {w.parents1}
             <strong className="gAnd">અને</strong>
-            <h3>ચિ. {w.name2}</h3>
+            <h3>
+              <small>ચિ.</small> {w.name2}
+            </h3>
             {w.parents2}
             <Bloom />
             <b>
@@ -381,7 +395,6 @@ export default function Kankotri() {
                   <div>
                     <h3>{name}</h3>
                     <b>{date(w.events[i][0])}</b>
-                    <br />
                     <span className="gTime">{time}</span>
                     <strong>
                       {w["place" + i] ||
