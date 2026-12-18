@@ -19,3 +19,13 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
 CREATE INDEX IF NOT EXISTS replies_recent ON replies(slug,updated DESC);
+
+CREATE TABLE IF NOT EXISTS song_parts (
+  path text NOT NULL,
+  part integer NOT NULL CHECK (part BETWEEN 0 AND 7),
+  total integer NOT NULL CHECK (total BETWEEN 1 AND 16777216),
+  filename text NOT NULL,
+  audio bytea NOT NULL CHECK (octet_length(audio) BETWEEN 1 AND 2097152),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (path,part)
+);

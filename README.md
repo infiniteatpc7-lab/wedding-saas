@@ -17,3 +17,7 @@ Stop writes to the old app and back up .data. Run npm run db:migrate -- --sqlite
 Run npm run build and npm start on a Node server. Use persistent disk for .data/media or move uploads to shared object storage before using ephemeral hosting. Set all three variables on the host. Use a stable HTTPS domain for guest links and QR codes. Anyone with the link can view a published invitation.
 
 The legacy out folder and public/index-preview.html are static snapshots. They do not run the studio or database routes.
+
+## Per-invitation music
+
+Open Music in the editor to preview or replace the song with an MP3 up to 16 MB. Publish to apply it. The app stores tracks as 2 MB parts in Neon and serves byte ranges. Uploaded tracks count against database storage, including earlier revisions. Photos and video still require persistent file storage.

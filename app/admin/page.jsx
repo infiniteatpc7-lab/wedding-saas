@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { partBytes, maxSongBytes } from "../songLimits";
 import { defaults, isMedia } from "../catalog";
 import "./studio.css";
 const label = {
@@ -10,7 +11,7 @@ const label = {
   date: "Wedding date & countdown time (IST)",
   saveImage: "Save the date",
   venueImage: "Venue background",
-  music: "Music (MP3)",
+
   intro: "Intro (MP4)",
   poster: "Intro cover",
   place: "Event venue (blank uses wedding venue)",
@@ -92,6 +93,7 @@ export default function Studio() {
     [msg, notify] = useState(""),
     [wide, setWide] = useState(false),
     [dirty, mark] = useState(false);
+  const [progress, setProgress] = useState(null);
   const frame = useRef(null);
   useEffect(() => {
     let active = true;
@@ -173,14 +175,54 @@ export default function Studio() {
       setBusy(false);
     }
   }
+  async function uploadSong(file) {
+    if (!file) return;
+    if (!file.size || file.size > maxSongBytes)
+      return notify("Choose an MP3 up to 16 MB.");
+    setBusy(true);
+    setProgress(0);
+    notify("");
+    try {
+      let path = "";
+      for (let offset = 0; offset < file.size; offset += partBytes) {
+        const params = new URLSearchParams({
+          name: file.name,
+          part: String(offset / partBytes),
+          total: String(file.size),
+          path,
+        });
+        const res = await fetch("/api/songs?" + params, {
+          method: "POST",
+          body: file.slice(offset, offset + partBytes),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.path)
+          throw Error(data?.message || "Song upload failed. Try again.");
+        path = data.path;
+        setProgress(
+          Math.min(100, Math.round(((offset + partBytes) * 100) / file.size)),
+        );
+      }
+      edit((d) => ({
+        ...d,
+        songName: file.name,
+        fields: { ...d.fields, music: path },
+      }));
+      mark(true);
+      notify("Song ready. Save the draft or publish to update the guest link.");
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
+  }
   async function upload(k, file) {
     if (!file) return;
     setBusy(true);
     try {
       const { url } = await request(null, file);
-      if (
-        !url.endsWith(k === "intro" ? ".mp4" : k === "music" ? ".mp3" : ".webp")
-      )
+      if (!url.endsWith(k === "intro" ? ".mp4" : ".webp"))
         throw Error("Wrong media type");
       change(k, url);
     } catch (e) {
@@ -189,7 +231,15 @@ export default function Studio() {
       setBusy(false);
     }
   }
-  const status = <div role="status">{busy ? "Working…" : msg}</div>;
+  const status = (
+    <div role="status">
+      {progress !== null
+        ? "Uploading song " + progress + "%"
+        : busy
+          ? "Working…"
+          : msg}
+    </div>
+  );
   if (!rows)
     return (
       <div className="studio">
@@ -285,6 +335,7 @@ export default function Studio() {
                     open({
                       template: r.template,
                       fields: r.fields,
+                      songName: r.songName,
                       slug: "",
                       fresh: true,
                     })
@@ -355,11 +406,48 @@ export default function Studio() {
             Keep text short and check both preview sizes. Match the last event
             time to the countdown.
           </p>
+          <details className="songEditor">
+            <summary>Music</summary>
+            <p>
+              {draft.fields.music === defaults(draft.template).music
+                ? "Original invitation song"
+                : draft.songName || "Custom song"}
+            </p>
+            <audio
+              controls
+              preload="none"
+              key={draft.fields.music}
+              src={draft.fields.music}
+              aria-label="Preview invitation song"
+            />
+            <label>
+              Choose an MP3 up to 16 MB
+              <input
+                type="file"
+                accept=".mp3,audio/mpeg"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  e.target.value = "";
+                  uploadSong(file);
+                }}
+              />
+            </label>
+            <button
+              disabled={
+                busy || draft.fields.music === defaults(draft.template).music
+              }
+              onClick={() => change("music", defaults(draft.template).music)}
+            >
+              Restore original song
+            </button>
+            <p>Publish to change the music for this invitation.</p>
+          </details>
           {groups.map((name, i) => (
             <details key={name} open={i === 0}>
               <summary>{name}</summary>
               {Object.entries(draft.fields)
-                .filter(([k]) => group(k) === i)
+                .filter(([k]) => k !== "music" && group(k) === i)
                 .map(([k, v]) => (
                   <label key={k}>
                     {label[k] ||
@@ -377,13 +465,7 @@ export default function Studio() {
                         <input
                           type="file"
                           disabled={busy}
-                          accept={
-                            k === "music"
-                              ? "audio/mpeg"
-                              : k === "intro"
-                                ? "video/mp4"
-                                : "image/*"
-                          }
+                          accept={k === "intro" ? "video/mp4" : "image/*"}
                           onChange={(e) => upload(k, e.target.files[0])}
                         />
                         <button

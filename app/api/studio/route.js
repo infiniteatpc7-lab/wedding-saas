@@ -10,11 +10,12 @@ import {
 } from "../../store";
 import { defaults, isMedia } from "../../catalog";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { song } from "../../songs";
 import { existsSync } from "node:fs";
 import { cookies } from "next/headers";
 async function list() {
   const { rows } =
-    await query(`SELECT i.slug, i.draft, i.live IS NOT NULL AS published,
+    await query(`SELECT i.slug, i.draft, (SELECT filename FROM song_parts WHERE path=i.draft->'fields'->>'music' AND part=0) AS "songName", i.live IS NOT NULL AS published,
  i.live IS DISTINCT FROM i.draft AS changed,
  COALESCE((SELECT json_agg(r ORDER BY r.updated DESC) FROM replies r WHERE r.slug=i.slug),'[]') AS replies
  FROM invites i ORDER BY i.modified DESC`);
@@ -88,7 +89,10 @@ export async function POST(r) {
       value.length > 300
     )
       return error("Check " + key);
-    if (isMedia(key) && value !== clean[key]) {
+    if (key === "music" && value.startsWith("/songs/")) {
+      if (!(await song(value)))
+        return error("Song not found. Upload it again.");
+    } else if (isMedia(key) && value !== clean[key]) {
       const ext = key === "music" ? "mp3" : key === "intro" ? "mp4" : "webp";
       if (
         !/^\/media\/[a-f0-9]{40}\.\w+$/.test(value) ||
